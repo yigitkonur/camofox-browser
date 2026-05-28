@@ -569,3 +569,18 @@ Key patterns:
 - **Metrics**: `ctx.failuresTotal.labels(...)` for core counters, `ctx.createMetric()` for custom
 - **Code separation**: `child_process` in `youtube.js`, route handler in `index.js` -- separate files
 - **System deps**: `apt.txt` lists packages installed via `scripts/install-plugin-deps.sh`
+
+---
+
+## Code Hygiene: Sentry Observability
+
+Error capture is **optional and lazy** via `lib/sentry.js`. `initSentry()` (called from `server.js`) only loads `@sentry/node` when `SENTRY_DSN` is set — with no DSN it is a no-op and the server starts with zero Sentry overhead. `@sentry/node` is an optional peer; install it where you run with a DSN. `setupExpressErrorHandler(app)` and `captureException(err, ctx)` report 500s and process-level crashes; `flush()` drains in-flight events on exit.
+
+### Sentry MCP (folder-scoped)
+
+Read-only Sentry access for agents, scoped to this project at `https://mcp.sentry.dev/mcp/zeo-h1/camofox-browser`.
+
+- **When to use:** `search_issues` to find issues (by route/service tags), `get_issue_details <ISSUE_ID>` for the stack trace, `get_trace_details <TRACE_ID>` to follow an outbound navigation across spans.
+- **Auth:** run `codex mcp login sentry` once per project (OAuth token is cached after the first browser handshake). Claude Code reads the same server from `.mcp.json` — no separate login.
+
+Backend automation server — agents reach Sentry only through this MCP; there is no browser/devtools agent tooling configured here.
