@@ -42,3 +42,6 @@ fly.toml
 # Test artifacts
 test-results/
 playwright-report/
+
+# run-repo-cleanup quarantine (never tracked)
+to-delete/
